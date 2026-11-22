@@ -357,45 +357,57 @@ class Village(Stage):
         text(font, 320, 244, "[E] 의뢰 수락", GOLD)
 
     def draw_conversation(self, camera, font):
+        from sdl2 import SDL_SetTextureColorMod
+
         self.draw_background(camera)
 
         speaker, line = FIRST_CONVERSATION[self.dialogue_page]
         image = self.dialogue_image
         half_width = image.w // 2
 
-        # 왼쪽 검사, 오른쪽 촌장. 말하는 인물을 조금 크게 표시한다.
         portraits = (
             ("검사", 0, half_width, 285),
             ("마을 촌장", half_width, image.w - half_width, SCREEN_WIDTH - 285),
         )
 
-        for name, source_x, source_width, center_x in portraits:
-            height = 610 if name == speaker else 570
-            width = round(height * source_width / image.h)
+        portrait_height = 610
+        listener_brightness = 80
 
-            image.clip_draw(
-                source_x,
-                0,
-                source_width,
-                image.h,
-                center_x,
-                95 + height // 2,
-                width,
-                height,
-            )
+        try:
+            for name, source_x, source_width, center_x in portraits:
+                brightness = 255 if name == speaker else listener_brightness
 
-        # 인물 앞쪽, 화면 하단에 이름과 대사를 표시한다.
+                SDL_SetTextureColorMod(
+                    image.texture,
+                    brightness,
+                    brightness,
+                    brightness,
+                )
+
+                portrait_width = round(
+                    portrait_height * source_width / image.h
+                )
+
+                image.clip_draw(
+                    source_x,
+                    0,
+                    source_width,
+                    image.h,
+                    center_x,
+                    95 + portrait_height // 2,
+                    portrait_width,
+                    portrait_height,
+                )
+        finally:
+            # 두 인물이 한 이미지를 공유하므로 그린 뒤 원래 색으로 복원한다.
+            SDL_SetTextureColorMod(image.texture, 255, 255, 255)
+
         panel(48, 24, SCREEN_WIDTH - 48, 186, dark=True)
         text(font, 82, 154, speaker, GOLD)
         text(font, 82, 105, line, WHITE)
 
         last_page = self.dialogue_page == len(FIRST_CONVERSATION) - 1
-
-        if last_page:
-            hint = "[E / Enter] 의뢰 수락"
-        else:
-            hint = "[E / Enter] 다음 대사"
-
+        hint = "[E / Enter] 의뢰 수락" if last_page else "[E / Enter] 다음 대사"
         text(font, SCREEN_WIDTH - 280, 51, hint, GOLD)
 
 
