@@ -174,18 +174,15 @@ class Inventory:
         self.image.clip_draw(left, self.image.h - bottom,
                              right - left, bottom - top, x, y, width, height)
 
-    def draw_quickbar(self, font):
-        for index, item_id in enumerate(ITEMS):
-            l, b = 742 + index * 65, 14
-            slot(l, b, 52)
-            self.draw_icon(item_id, l + 27, b + 29, 37)
-            keycap(font, l - 2, b - 1, ITEMS[item_id]['key'])
-            text(font, l + 36, b + 10, self.counts[item_id], WHITE)
-        text(font, 882, 49, 'I  인벤토리', INK)
-        text(font, 882, 26, 'K  스킬 창', MUTED)
+    def draw_menu_shortcuts(self, font):
+        # 스킬 세 칸 오른쪽에 창 단축키를 모아 표시한다.
+        rect(881, 17, 882, 62, GOLD)
+        for key, label, y in (('K', '스킬창', 42), ('I', '인벤토리', 18)):
+            keycap(font, 891, y, key)
+            text(font, 920, y + 10, label, INK)
 
     def draw(self, font):
-        self.draw_quickbar(font)
+        self.draw_menu_shortcuts(font)
         if not self.visible or not self.player.alive:
             return
         panel(self.left, self.bottom, self.right, self.top)
