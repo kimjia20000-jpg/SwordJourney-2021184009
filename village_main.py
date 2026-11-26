@@ -536,6 +536,7 @@ def main():
             frame_time = max(0.0, min(current_time - previous_time, 0.1))
             previous_time = current_time
 
+            player.skills.camera_x = camera.x
             action = handle_events(stage, player)
 
             if action == "quit":

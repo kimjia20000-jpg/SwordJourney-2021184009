@@ -74,11 +74,11 @@ def draw_skill_bar(player, font):
 def draw_skill_window(player, font):
     if not player.inventory.skill_visible or not player.alive:
         return
-    panel(22, 124, 360, 425)
-    title(font, 22, 360, 425, '전투 스킬', 'K 닫기')
-    text(font, 40, 371, '모든 검 공통 · 레벨에 따라 해금', MUTED)
+    panel(22, 88, 360, 482)
+    title(font, 22, 360, 482, '전투 스킬', 'K 닫기')
+    text(font, 40, 428, '모든 검 공통 · 레벨에 따라 해금', MUTED)
     for i, (name, spec) in enumerate(SKILL_DATA.items()):
-        y = 260 - i * 106
+        y = 328 - i * 96
         slot(40, y + 14, 56)
         player.skills.draw_sprite(name, 68, y + 44, 34, 40)
         keycap(font, 39, y + 12, spec['key'])
@@ -87,7 +87,7 @@ def draw_skill_window(player, font):
         text(font, 109, y + 42, f'Lv. {spec["level"]}  ·  MP {spec["mana"]}  ·  재사용 {spec["cooldown"]:g}초', MUTED)
         damage = round(player.attack_power * spec['multiplier'])
         text(font, 109, y + 19, f'피해 {damage}  ·  ' + ('해금 완료' if unlocked else '아직 잠긴 스킬'), (48, 111, 150) if unlocked else MUTED)
-    text(font, 40, 140, '장착한 검에 따라 위력과 범위가 달라져요.', MUTED)
+    text(font, 40, 110, '윈드밀 · 회전 중 마우스로 검기 조준', MUTED)
 
 
 def draw_messages(player, font):

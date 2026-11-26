@@ -2,7 +2,7 @@ from pathlib import Path
 
 from pico2d import (
     load_image, SDL_KEYDOWN, SDL_KEYUP,
-    SDLK_LEFT, SDLK_RIGHT, SDLK_SPACE, SDLK_a, SDLK_s, SDLK_d,
+    SDLK_LEFT, SDLK_RIGHT, SDLK_SPACE, SDLK_a, SDLK_s, SDLK_d, SDLK_f,
 )
 from settings import (
     PLAYER_DRAW_SCALE, PLAYER_FOOT_HALF_WIDTH, MOVE_SPEED,
@@ -202,7 +202,7 @@ class Player:
             return
         if self.inventory.handle_event(event):
             return
-        skill_keys = {SDLK_s: "slash", SDLK_d: "wave"}
+        skill_keys = {SDLK_s: "slash", SDLK_d: "wave", SDLK_f: "windmill"}
         if event.type == SDL_KEYUP and event.key in skill_keys:
             self.skill_keys_pressed.discard(event.key)
             return
@@ -432,6 +432,9 @@ class Player:
         if self.alive and self.invincible_remaining > 0:
             if int(self.invincible_remaining / BLINK_INTERVAL) % 2 == 1:
                 return
+        if self.skills.active == "windmill":
+            self.skills.draw_spin(self.x - camera_x, self.y)
+            return
         if self.skills.active is not None:
             index = min(int(self.skills.progress * len(ATTACK_FRAMES)), len(ATTACK_FRAMES) - 1)
             rect, direction = ATTACK_FRAMES[index], self.skills.direction

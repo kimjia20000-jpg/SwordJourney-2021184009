@@ -288,6 +288,7 @@ def main():
                 min(frame_time, 0.1)
             )
 
+            player.skills.camera_x = camera.x
             action = handle_events(player)
 
             if action == "quit":
