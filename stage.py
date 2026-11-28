@@ -83,6 +83,7 @@ class Stage:
         self.create_slimes()
         self.initial_monster_count = len(self.monsters)
         self.cleared = False
+        self.defer_rewards = False  # 마을 모드에서만 촌장에게 보상을 맡긴다.
         self.reward_granted = False
         self.reward_wait_notice_shown = False
         self.clear_banner_remaining = 0.0
@@ -151,16 +152,17 @@ class Stage:
         return landing
 
     def resolve_clear(self, player):
-        # 몬스터 정리 후 살아 있는 플레이어에게 보상 묶음을 먼저 지급한다.
-        # cleared를 이용해 다음 프레임이나 포탈 재진입 때 중복 지급을 막는다.
+        # 마을 모드에서는 처치 완료와 보상 지급을 분리한다.
+        # 기존 main.py 단독 실행은 즉시 지급 방식을 유지한다.
         if self.cleared or self.remaining_monsters != 0 or not player.alive:
             return False
-        if not player.inventory.grant_items(self.rewards):
-            if not self.reward_wait_notice_shown:
-                player.show_notice("보상 공간이 부족합니다. 인벤토리를 확인하세요.")
-                self.reward_wait_notice_shown = True
-            return False
-        self.reward_granted = True
+        if not self.defer_rewards:
+            if not player.inventory.grant_items(self.rewards):
+                if not self.reward_wait_notice_shown:
+                    player.show_notice("보상 공간이 부족합니다. 인벤토리를 확인하세요.")
+                    self.reward_wait_notice_shown = True
+                return False
+            self.reward_granted = True
         self.cleared = True
         self.clear_banner_remaining = 5.0
         self.portal.activate()
@@ -180,18 +182,22 @@ class Stage:
             cx, cy = SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2
             panel(cx - 274, cy - 105, cx + 274, cy + 105, dark=True)
             title_font.draw(cx - 150, cy + 66, f"{self.number}스테이지 클리어!", (255, 229, 137))
-            text(normal_font, cx - 121, cy + 29, "클리어 보상이 가방에 지급됐어요.", WHITE)
+            message = ("예정 보상 · 마을 촌장에게 완료 보고" if self.defer_rewards
+                       else "클리어 보상이 가방에 지급됐어요.")
+            text(normal_font, cx - 160, cy + 29, message, WHITE)
             for index, (item, label) in enumerate(self.reward_labels):
                 x = cx - 179 + index * 180
                 player.inventory.draw_icon(item, x, cy - 7, 38)
                 text(normal_font, x - 48, cy - 38, label, GOLD)
-            text(normal_font, cx - 206, cy - 67, self.reward_equip_hint, WHITE)
+            hint = ("오른쪽 출구로 마을 귀환 후 보상을 받으세요."
+                    if self.defer_rewards else self.reward_equip_hint)
+            text(normal_font, cx - 206, cy - 67, hint, WHITE)
             text(normal_font, cx - 118, cy - 88, "이동과 전투는 계속 진행됩니다.", (192, 205, 226))
         if self.portal.notice_remaining > 0:
             message = self.portal.notice
         elif self.portal.nearby(player):
-            message = ("위 방향키 : 포탈 진입" if self.portal.active
-                       else "닫힌 포탈 — 모든 몬스터를 처치하세요.")
+            message = (("위 방향키 : 마을 귀환" if self.defer_rewards else "위 방향키 : 포탈 진입")
+                       if self.portal.active else "닫힌 포탈 — 모든 몬스터를 처치하세요.")
         else:
             return
         panel(265, 84, SCREEN_WIDTH - 265, 127, dark=True)

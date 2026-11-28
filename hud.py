@@ -40,6 +40,8 @@ def draw_stage_header(stage, player, font):
     text(font, 584, 683, stage.zone_name(player.x), WHITE)
     remaining = stage.remaining_monsters
     label = f'{"늑대" if stage.number == 2 else "몬스터"} 처치  {stage.initial_monster_count - remaining} / {stage.initial_monster_count}' if remaining else '보상 수령 완료 · 출구 포탈 개방'
+    if not remaining and getattr(stage, 'defer_rewards', False):
+        label = '처치 완료 · 마을로 귀환하세요'
     if stage.number == 3:
         label = '안쪽으로 이동하여 골렘을 처치하세요.'
     text(font, 487, 660, label, (202, 211, 225))

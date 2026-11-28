@@ -119,7 +119,7 @@ def load_game_image(path):
 class Village(Stage):
     """시작 마을과 의뢰 사이에 돌아오는 새싹 마을."""
 
-    def __init__(self, quest_number=1):
+    def __init__(self, quest_number=1, completed_stage=None):
         # 원본 Stage 생성자는 슬라임까지 생성하므로
         # 마을에 필요한 지형과 오브젝트만 준비한다.
         self.number = 0
@@ -128,6 +128,17 @@ class Village(Stage):
 
         self.accepted = False
         self.next_stage_requested = False
+        # 직전 던전에서 확정된 보상만 마을로 전달한다.
+        self.pending_rewards = {}
+        self.pending_reward_labels = ()
+        self.completed_quest = None
+        self.reward_received = False
+        if (completed_stage is not None and completed_stage.cleared
+                and not completed_stage.reward_granted):
+            self.pending_rewards = dict(completed_stage.rewards)
+            self.pending_reward_labels = tuple(completed_stage.reward_labels)
+            self.completed_quest = QUESTS[completed_stage.number]
+        self.elder_e_down = False
 
         self.width = SCREEN_WIDTH
         self.height = SCREEN_HEIGHT
@@ -172,8 +183,19 @@ class Village(Stage):
             and abs(player.x - self.elder_x) <= 100
         )
 
+    def report_quest(self, player):
+        if not self.pending_rewards or self.reward_received:
+            return False
+        if not player.inventory.grant_items(self.pending_rewards):
+            player.show_notice("가방 공간이 부족합니다. 보상 수령을 다시 시도하세요.")
+            return False
+        self.reward_received = True
+        self.pending_rewards.clear()
+        player.show_notice("퀘스트 완료! 보상이 가방에 지급됐어요. [I] 가방")
+        return True
+
     def accept_quest(self, player):
-        if self.accepted:
+        if self.accepted or self.pending_rewards:
             return
 
         self.accepted = True
@@ -203,6 +225,8 @@ class Village(Stage):
     def handle_dialogue_event(self, event, player):
         if event.type == SDL_KEYUP:
             self.dialogue_keys_down.discard(event.key)
+            if event.key == SDLK_e:
+                self.elder_e_down = False
 
             # 대화 전에 누른 ↑ 키도 포탈에서 정상적으로 해제한다.
             if event.key == SDLK_UP:
@@ -227,15 +251,25 @@ class Village(Stage):
             self.dialogue_page += 1
         else:
             self.dialogue_page = None
+            self.elder_e_down = SDLK_e in self.dialogue_keys_down
             self.dialogue_keys_down.clear()
             self.accept_quest(player)
 
     def handle_portal_event(self, event, player):
+        if event.type == SDL_KEYUP and event.key == SDLK_e:
+            self.elder_e_down = False
+            return
+
         if event.type == SDL_KEYDOWN and event.key == SDLK_e:
-            if getattr(event, "repeat", False):
+            if getattr(event, "repeat", False) or self.elder_e_down:
                 return
+            self.elder_e_down = True
 
             if not self.near_elder(player) or self.accepted:
+                return
+
+            if self.pending_rewards:
+                self.report_quest(player)
                 return
 
             if self.quest_number == 1:
@@ -256,7 +290,8 @@ class Village(Stage):
             and not self.accepted
         ):
             player.show_notice(
-                "먼저 마을 가운데 촌장에게 의뢰를 받아 주세요."
+                "먼저 촌장에게 완료 보고를 해 주세요." if self.pending_rewards
+                else "먼저 마을 가운데 촌장에게 의뢰를 받아 주세요."
             )
 
     def resolve_clear(self, player):
@@ -311,9 +346,12 @@ class Village(Stage):
     def draw_village_ui(self, player, camera, font):
         panel(452, 645, 828, 704, dark=True)
         text(font, 470, 682, "새싹 마을", GOLD)
-        text(font, 565, 682, self.quest["title"], WHITE)
+        shown_quest = self.completed_quest if self.pending_rewards else self.quest
+        text(font, 565, 682, shown_quest["title"], WHITE)
 
-        if self.accepted:
+        if self.pending_rewards:
+            objective = "처치 완료 · 촌장에게 보상을 받으세요."
+        elif self.accepted:
             objective = "오른쪽 포탈 → " + self.quest["destination"]
         else:
             objective = "마을 가운데 촌장에게 말을 걸어 보세요."
@@ -324,22 +362,39 @@ class Village(Stage):
         text(font, npc_x - 35, GROUND_Y + 108, "마을 촌장", WHITE)
 
         if not self.accepted:
-            text(font, npc_x - 3, GROUND_Y + 132, "!", GOLD)
+            text(font, npc_x - 3, GROUND_Y + 132,
+                 "?" if self.pending_rewards else "!", GOLD)
 
         if self.near_elder(player):
-            self.draw_elder_prompt(font)
+            self.draw_elder_prompt(font, player)
 
         elif self.portal.nearby(player):
             panel(385, 208, 895, 254, dark=True)
 
             if self.accepted:
                 message = "[↑] " + self.quest["destination"] + " 입장"
+            elif self.pending_rewards:
+                message = "촌장에게 완료 보고 후 다음 의뢰를 받으세요."
             else:
                 message = "촌장에게 의뢰를 받으면 포탈이 열립니다."
 
             text(font, 408, 232, message, WHITE)
 
-    def draw_elder_prompt(self, font):
+    def draw_elder_prompt(self, font, player):
+        if self.pending_rewards:
+            panel(296, 224, 984, 405, dark=True)
+            text(font, 320, 380, "마을 촌장 · 퀘스트 완료 보고", GOLD)
+            line = ("슬라임을 모두 물리쳤구나! 약속한 보상이란다."
+                    if self.quest_number == 2 else
+                    "늑대 떼를 물리쳤구나! 약속한 보상을 받으렴.")
+            text(font, 320, 352, line, WHITE)
+            for index, (item, label) in enumerate(self.pending_reward_labels):
+                x = 420 + index * 210
+                player.inventory.draw_icon(item, x, 312, 38)
+                text(font, x - 55, 278, label, GOLD)
+            text(font, 320, 244, "[E] 퀘스트 완료 및 보상 받기", GOLD)
+            return
+
         if self.accepted:
             panel(340, 224, 940, 305, dark=True)
             text(font, 364, 278, "마을 촌장", GOLD)
@@ -358,7 +413,7 @@ class Village(Stage):
         first_line, second_line = self.quest["lines"]
         text(font, 320, 295, first_line, WHITE)
         text(font, 320, 270, second_line, WHITE)
-        text(font, 320, 244, "[E] 의뢰 수락", GOLD)
+        text(font, 320, 244, "[E] 다음 의뢰 수락", GOLD)
 
     def draw_conversation(self, camera, font):
         from sdl2 import SDL_SetTextureColorMod
@@ -457,11 +512,15 @@ def change_area(stage, player):
     if stage.number == 0:
         stage_type = COMBAT_STAGES[stage.quest_number]
         next_stage = stage_type()
+        if next_stage.number in (1, 2):
+            next_stage.defer_rewards = True
         message = stage.quest["departure"]
 
     elif stage.number in (1, 2):
-        next_stage = Village(quest_number=stage.number + 1)
-        message = "새싹 마을로 돌아왔습니다. 촌장에게 말을 걸어 보세요."
+        next_stage = Village(quest_number=stage.number + 1, completed_stage=stage)
+        message = ("마을 귀환 · 촌장에게 완료 보고하고 보상을 받으세요."
+                   if next_stage.pending_rewards else
+                   "새싹 마을로 돌아왔습니다. 촌장에게 말을 걸어 보세요.")
 
     else:
         raise ValueError("골렘 동굴은 마지막 지역입니다.")
