@@ -146,10 +146,10 @@ class Village(Stage):
         self.monsters = []
 
         self.background = load_game_image(
-            IMAGE_DIR / "stage1_background.png"
+            IMAGE_DIR / "village_background.png"
         )
         self.platform_image = load_game_image(
-            IMAGE_DIR / "grass_platform.png"
+            IMAGE_DIR / "village_ground.png"
         )
         self.sprite_sheet = load_game_image(VILLAGE_IMAGE_PATH)
 
@@ -300,7 +300,11 @@ class Village(Stage):
                 height,
             )
 
-        self.platforms[0].draw(self.platform_image, camera)
+        # 마을 바닥은 전체 폭의 전용 흙길 PNG를 한 번만 그린다.
+        self.platform_image.draw(
+            self.width / 2 - camera.x, GROUND_Y / 2,
+            self.width, GROUND_Y,
+        )
         self.draw_sprite("elder", self.elder_x - camera.x, 92)
         self.portal.draw(camera)
 
