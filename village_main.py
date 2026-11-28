@@ -100,6 +100,32 @@ FIRST_CONVERSATION = (
     ("마을 촌장", "고맙구나. 오른쪽 포탈을 지나면 바로 그 풀밭이란다."),
 )
 
+# 각 의뢰를 수락하기 전에 재생하는 스토리 컷신.
+QUEST_CONVERSATIONS = {
+    1: FIRST_CONVERSATION,
+    2: (
+        ("마을 촌장", "덕분에 아이들이 다시 풀밭에서 놀 수 있게 됐단다."),
+        ("검사", "다행이네요. 이제 마을도 조금은 안전해졌겠죠?"),
+        ("마을 촌장", "그런데 깊은 숲에 늑대 떼가 나타났다는 소식이 왔단다."),
+        ("검사", "늑대 떼라면 나무꾼들도 숲에 들어가기 어렵겠군요."),
+        ("마을 촌장", "그래. 숲길을 지키는 늑대들을 모두 물리쳐 주겠니?"),
+        ("검사", "알겠습니다. 이번에도 제가 다녀오겠습니다."),
+        ("마을 촌장", "새로 받은 숲의 장검을 챙기렴. 오른쪽 포탈로 가면 된단다."),
+    ),
+    3: (
+        ("마을 촌장", "덕분에 나무꾼들이 무사히 돌아왔단다. 정말 고맙구나."),
+        ("검사", "이제 숲길도 안전합니다. 그런데 무슨 걱정이 있으신가요?"),
+        ("마을 촌장", "요 며칠 밤마다 숲 너머 동굴에서 땅이 울리는 소리가 난단다."),
+        ("검사", "동굴 안에 무언가 있는 모양이군요."),
+        ("마을 촌장", "옛날부터 그곳에는 고대 수정 골렘이 잠들어 있었다고 하지."),
+        ("검사", "그 골렘이 깨어난 거라면 제가 막아 보겠습니다."),
+        ("마을 촌장", "동굴의 돌 몬스터도 조심하렴. 묵직한 대검을 꼭 챙기거라."),
+        ("검사", "걱정 마세요. 반드시 무사히 돌아오겠습니다."),
+        ("마을 촌장", "부디 조심하렴. 마을의 평화가 네 손에 달렸구나."),
+    ),
+}
+
+
 COMBAT_STAGES = {
     1: Stage,
     2: DeepForestStage,
@@ -125,6 +151,7 @@ class Village(Stage):
         self.number = 0
         self.quest_number = quest_number
         self.quest = QUESTS[quest_number]
+        self.conversation = QUEST_CONVERSATIONS[quest_number]
 
         self.accepted = False
         self.next_stage_requested = False
@@ -191,7 +218,7 @@ class Village(Stage):
             return False
         self.reward_received = True
         self.pending_rewards.clear()
-        player.show_notice("퀘스트 완료! 보상이 가방에 지급됐어요. [I] 가방")
+        player.show_notice("퀘스트 완료! 보상 지급. [E] 촌장에게 다시 말 걸기")
         return True
 
     def accept_quest(self, player):
@@ -205,7 +232,9 @@ class Village(Stage):
             "의뢰 수락 · 오른쪽 포탈로 출발하세요."
         )
 
-    def start_first_conversation(self, player):
+    def start_conversation(self, player):
+        if self.accepted or self.pending_rewards or self.in_dialogue:
+            return
         if self.dialogue_image is None:
             self.dialogue_image = load_game_image(DIALOGUE_IMAGE_PATH)
 
@@ -247,7 +276,7 @@ class Village(Stage):
 
         self.dialogue_keys_down.add(event.key)
 
-        if self.dialogue_page + 1 < len(FIRST_CONVERSATION):
+        if self.dialogue_page + 1 < len(self.conversation):
             self.dialogue_page += 1
         else:
             self.dialogue_page = None
@@ -272,10 +301,7 @@ class Village(Stage):
                 self.report_quest(player)
                 return
 
-            if self.quest_number == 1:
-                self.start_first_conversation(player)
-            else:
-                self.accept_quest(player)
+            self.start_conversation(player)
 
             return
 
@@ -353,6 +379,8 @@ class Village(Stage):
             objective = "처치 완료 · 촌장에게 보상을 받으세요."
         elif self.accepted:
             objective = "오른쪽 포탈 → " + self.quest["destination"]
+        elif self.reward_received:
+            objective = "보상 수령 완료 · 촌장과 다시 대화하세요."
         else:
             objective = "마을 가운데 촌장에게 말을 걸어 보세요."
 
@@ -401,26 +429,18 @@ class Village(Stage):
             text(font, 364, 248, "준비가 되면 오른쪽 포탈로 가 보렴.", WHITE)
             return
 
-        if self.quest_number == 1:
-            panel(490, 224, 790, 274, dark=True)
-            text(font, 515, 249, "[E] 마을 촌장에게 말 걸기", GOLD)
-            return
-
-        # 두 번째와 세 번째 의뢰는 기존 방식으로 수락한다.
-        panel(296, 224, 984, 350, dark=True)
-        text(font, 320, 324, "마을 촌장", GOLD)
-
-        first_line, second_line = self.quest["lines"]
-        text(font, 320, 295, first_line, WHITE)
-        text(font, 320, 270, second_line, WHITE)
-        text(font, 320, 244, "[E] 다음 의뢰 수락", GOLD)
+        panel(340, 224, 940, 305, dark=True)
+        text(font, 364, 278, "마을 촌장", GOLD)
+        prompt = ("[E] 마을 촌장에게 말 걸기" if self.quest_number == 1
+                  else "[E] 촌장과 대화하기 · 새로운 이야기")
+        text(font, 364, 248, prompt, GOLD)
 
     def draw_conversation(self, camera, font):
         from sdl2 import SDL_SetTextureColorMod
 
         self.draw_background(camera)
 
-        speaker, line = FIRST_CONVERSATION[self.dialogue_page]
+        speaker, line = self.conversation[self.dialogue_page]
         image = self.dialogue_image
         half_width = image.w // 2
 
@@ -465,7 +485,7 @@ class Village(Stage):
         text(font, 82, 154, speaker, GOLD)
         text(font, 82, 105, line, WHITE)
 
-        last_page = self.dialogue_page == len(FIRST_CONVERSATION) - 1
+        last_page = self.dialogue_page == len(self.conversation) - 1
         hint = "[E / Enter] 의뢰 수락" if last_page else "[E / Enter] 다음 대사"
         text(font, SCREEN_WIDTH - 280, 51, hint, GOLD)
 
