@@ -13,6 +13,7 @@ from pico2d import (
     SDLK_ESCAPE,
     SDLK_RETURN,
     SDLK_F6,
+    SDLK_F7,
     SDLK_UP,
     SDLK_e,
 )
@@ -39,6 +40,9 @@ from ui_theme import panel, text, GOLD, WHITE
 
 # True로 바꾸면 테스트 중에 F6으로 지역을 건너뛸 수 있다.
 DEBUG_STAGE_SKIP = False
+
+# F7: 현재 전투 지역의 모든 몬스터를 정상 데미지 경로로 처치한다.
+DEBUG_KILL_ALL = True
 
 VILLAGE_IMAGE_PATH = IMAGE_DIR / "village_sprites.png"
 DIALOGUE_IMAGE_PATH = IMAGE_DIR / "village_dialogue.png"
@@ -552,6 +556,33 @@ def change_area(stage, player):
     return next_stage, make_camera(next_stage, player)
 
 
+def debug_kill_all(stage, player):
+    if stage.number not in (1, 2, 3) or stage.cleared or not player.alive:
+        return 0
+
+    killed = 0
+    boss = getattr(stage, "boss", None)
+    # 보스 사망 시 일반 몬스터도 비활성화되므로 보스는 마지막에 처리한다.
+    targets = [monster for monster in stage.monsters if monster is not boss]
+    if boss is not None:
+        targets.append(boss)
+
+    for monster in targets:
+        if not monster.alive:
+            continue
+        if monster is boss and not boss.active:
+            boss.awaken()
+        direction = 1 if monster.x >= player.x else -1
+        if player.deal_damage(monster, monster.hp, direction) and not monster.alive:
+            killed += 1
+
+    if killed:
+        stage.resolve_clear(player)
+        if not (stage.number == 3 and stage.cleared):
+            player.show_notice(f"[DEBUG] 몬스터 {killed}마리 처치 완료")
+    return killed
+
+
 def handle_events(stage, player):
     action = "continue"
 
@@ -578,6 +609,15 @@ def handle_events(stage, player):
                 and stage.victory_time >= 2.2
             ):
                 return "restart"
+            continue
+
+        if (
+            DEBUG_KILL_ALL
+            and event.type == SDL_KEYDOWN
+            and event.key == SDLK_F7
+            and not getattr(event, "repeat", False)
+        ):
+            debug_kill_all(stage, player)
             continue
 
         if (
