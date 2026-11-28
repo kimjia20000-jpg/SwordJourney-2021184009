@@ -21,7 +21,7 @@ class StoneMonster:
         self.x,self.y=float(x),float(platform.top)
         self.width,self.height=76,72
         self.hp=self.max_hp=75
-        self.exp_reward,self.contact_damage=20,8
+        self.exp_reward,self.contact_damage=30,8
         self.alive=True
         self.show_health_bar=False
         self.direction=-1

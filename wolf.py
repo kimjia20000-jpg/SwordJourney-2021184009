@@ -58,7 +58,7 @@ class Wolf:
         self.y = float(self.platform.top)
         self.width, self.height = 88, 58
         self.max_hp = self.hp = 60
-        self.exp_reward, self.contact_damage = 20, 15
+        self.exp_reward, self.contact_damage = 30, 15
         self.alive, self.show_health_bar = True, False
         self.direction = 1
         self.on_ground = True
