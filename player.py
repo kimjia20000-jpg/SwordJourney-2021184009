@@ -414,6 +414,7 @@ class Player:
         return True
 
     def die(self):
+        play_sfx("player_death")
         self.alive = False
         self.pending_weapon = None
         self.invincible_remaining = 0.0

@@ -1,3 +1,5 @@
+from sound_effects import set_listener
+from sound_effects import play_sfx
 from pico2d import (
     open_canvas,
     close_canvas,
@@ -221,6 +223,7 @@ class Village(Stage):
             player.show_notice("가방 공간이 부족합니다. 보상 수령을 다시 시도하세요.")
             return False
         self.reward_received = True
+        play_sfx("quest_reward")
         self.pending_rewards.clear()
         player.show_notice("퀘스트 완료! 보상 지급. [E] 촌장에게 다시 말 걸기")
         return True
@@ -230,6 +233,7 @@ class Village(Stage):
             return
 
         self.accepted = True
+        play_sfx("quest_accept")
         self.portal.activate()
 
         player.show_notice(
@@ -550,6 +554,7 @@ def change_area(stage, player):
         raise ValueError("골렘 동굴은 마지막 지역입니다.")
 
     # 레벨, 장비, 포션을 보유한 기존 플레이어를 다음 지역으로 옮긴다.
+    play_sfx("portal")
     player.enter_stage(next_stage)
     player.show_notice(message)
 
@@ -659,6 +664,7 @@ def main():
             frame_time = max(0.0, min(current_time - previous_time, 0.1))
             previous_time = current_time
 
+            set_listener(player.x)
             player.skills.camera_x = camera.x
             action = handle_events(stage, player)
 
@@ -675,6 +681,7 @@ def main():
                 previous_time = get_time()
                 frame_time = 0.0
 
+            set_listener(player.x)
             # 대화 중에는 필드의 이동, 공격, 스킬 시간이 멈춘다.
             dialogue_open = stage.number == 0 and stage.in_dialogue
 
@@ -709,6 +716,7 @@ def main():
 
     finally:
         from sound_effects import release_sfx
+
         release_sfx()
         close_canvas()
 

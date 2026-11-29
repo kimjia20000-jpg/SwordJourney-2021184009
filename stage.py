@@ -1,3 +1,4 @@
+from sound_effects import play_sfx
 from pathlib import Path
 
 from pico2d import load_image, draw_rectangle
@@ -165,6 +166,7 @@ class Stage:
             self.reward_granted = True
         self.cleared = True
         self.clear_banner_remaining = 5.0
+        play_sfx("stage_clear")
         self.portal.activate()
         return True
 

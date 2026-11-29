@@ -11,13 +11,23 @@ _FILES = {
     'windmill': 'windmill.wav', 'hit': 'hit.wav',
     'hurt': 'hurt.wav', 'level_up': 'level_up.wav',
 }
+_FILES.update({name: name + ".wav" for name in ['slime_jump', 'slime_hurt', 'slime_death', 'wolf_attack', 'wolf_hurt', 'wolf_death', 'rock_throw', 'rock_impact', 'stone_hurt', 'stone_death', 'golem_awaken', 'golem_charge', 'golem_throw', 'golem_quake', 'golem_hurt', 'golem_death', 'player_death', 'quest_reward', 'quest_accept', 'portal', 'stage_clear']})
 _MIN_INTERVAL = {'hit': 0.07, 'level_up': 0.25}
+_MIN_INTERVAL.update({name: .12 for name in _FILES if name.endswith(("_hurt", "_death", "_jump", "_attack"))})
+_listener_x = None
+
+def set_listener(x):
+    global _listener_x
+    _listener_x = x
+
 _sounds = {}
 _last_play = {}
 _failed = set()
 
 
-def play_sfx(name):
+def play_sfx(name, x=None):
+    if x is not None and _listener_x is not None and abs(x - _listener_x) > 850:
+        return
     if not SFX_ENABLED or name not in _FILES or name in _failed:
         return
     now = monotonic()

@@ -1,3 +1,4 @@
+from sound_effects import set_listener
 import os
 from pathlib import Path
 
@@ -166,6 +167,8 @@ def advance_stage(stage, player):
 
     # 레벨·능력치·소지품을 유지하고
     # 이전 맵의 공격과 이동 상태를 정리한다.
+    from sound_effects import play_sfx
+    play_sfx("portal")
     player.enter_stage(next_stage)
 
     camera = Camera(next_stage.width)
@@ -288,6 +291,7 @@ def main():
                 min(frame_time, 0.1)
             )
 
+            set_listener(player.x)
             player.skills.camera_x = camera.x
             action = handle_events(player)
 
@@ -328,7 +332,9 @@ def main():
                 previous_time = get_time()
                 frame_time = 0.0
 
+            set_listener(player.x)
             update(stage, player, frame_time)
+
 
             if player.alive:
                 if (
@@ -356,6 +362,7 @@ def main():
 
     finally:
         from sound_effects import release_sfx
+
         release_sfx()
         close_canvas()
 
