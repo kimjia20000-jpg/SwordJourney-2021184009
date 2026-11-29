@@ -708,6 +708,8 @@ def main():
             delay(0.01)
 
     finally:
+        from sound_effects import release_sfx
+        release_sfx()
         close_canvas()
 
 

@@ -10,6 +10,7 @@ from settings import (
 )
 
 from skills import SkillController, SKILL_DATA
+from sound_effects import play_sfx
 from inventory import Inventory
 from weapons import WEAPONS, DEFAULT_WEAPON, WeaponArt
 
@@ -177,6 +178,7 @@ class Player:
             unlocked.extend(spec["name"] for spec in SKILL_DATA.values()
                             if spec["level"] == self.level)
         if leveled:
+            play_sfx("level_up")
             self.level_notice = f"레벨 {self.level}! " + (
                 " · ".join(unlocked) + " 해금" if unlocked else "체력과 마나 회복"
             )
@@ -189,6 +191,7 @@ class Player:
             return False
         if not target.take_damage(damage, attack_direction=direction):
             return False
+        play_sfx("hit")
         if not target.alive:
             self.gain_exp(target.exp_reward)
         return True
@@ -221,6 +224,7 @@ class Player:
                     self.jump_pressed = True
                     if self.on_ground and self.hurt_remaining <= 0:
                         self.velocity_y = JUMP_SPEED
+                        play_sfx("jump")
                         self.on_ground = False
             elif event.key == SDLK_a:
                 if not self.attack_pressed:
@@ -247,6 +251,7 @@ class Player:
         self.attack_duration = WEAPONS[self.attack_weapon]["duration"]
         self.attack_damage = WEAPONS[self.attack_weapon]["damage"]
         self.attacking = True
+        play_sfx("attack")
         self.attack_elapsed = 0.0
         self.attack_direction = self.face_direction
         self.hit_targets.clear()
@@ -387,6 +392,7 @@ class Player:
         if not self.alive or damage <= 0 or self.invincible_remaining > 0:
             return False
         self.hp = max(0, self.hp - damage)
+        play_sfx("hurt")
         if self.hp == 0:
             self.die()
             return True

@@ -6,6 +6,7 @@ from settings import SCREEN_HEIGHT
 
 from pico2d import load_image, draw_rectangle
 from weapons import WEAPONS
+from sound_effects import play_sfx
 
 
 # 모든 검이 공통으로 사용하는 스킬. 피해는 현재 기본 공격력에 비례한다.
@@ -108,6 +109,8 @@ class SkillController:
         self.cast_scale = WEAPONS[p.equipped_weapon]["skill_scale"]
         self.hit_targets.clear()
         self.wave_launched = False
+        if name != "wave":
+            play_sfx(name)
         return True
 
     def cancel_cast(self):
@@ -188,6 +191,7 @@ class SkillController:
                     self.direction, self.cast_damage, self.cast_scale,
                 ))
                 self.wave_launched = True
+                play_sfx("wave")
             elif self.active == "windmill":
                 while self.spin_shots < 3 and self.elapsed >= .22 + self.spin_shots * .36:
                     self.launch_windmill_wave()
