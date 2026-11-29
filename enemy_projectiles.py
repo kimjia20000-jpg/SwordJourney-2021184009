@@ -26,11 +26,11 @@ class RockProjectile:
         if overlap(box,player.get_body_box()):
             player.take_damage(self.damage,source_x=ox)
             self.alive=False
-            play_sfx("rock_impact", self.x)
+            play_sfx("rock_impact", self.x, self.y)
         # 바닥과 실제 발판에 닿으면 부서진다. 위쪽으로 던질 때는 통과한다.
         if self.alive and self.vy <= 0 and stage.find_landing(self.x,radius,oy-radius,self.y-radius) is not None:
             self.alive=False
-            play_sfx("rock_impact", self.x)
+            play_sfx("rock_impact", self.x, self.y)
         if self.life<=0 or self.y<60 or not -60<self.x<stage.width+60:
             self.alive=False
 

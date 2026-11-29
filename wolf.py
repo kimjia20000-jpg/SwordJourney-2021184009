@@ -81,7 +81,7 @@ class Wolf:
         self.pack.alert()
         self.hp = max(0, self.hp - damage)
         self.show_health_bar = True
-        play_sfx("wolf_death" if self.hp == 0 else "wolf_hurt", self.x)
+        play_sfx("wolf_death" if self.hp == 0 else "wolf_hurt", self.x, self.y)
         if self.hp == 0:
             self.alive = False
             return True
@@ -150,7 +150,7 @@ class Wolf:
             target_x = player.x + side * (20 + self.index * 32)
             speed = 185 + self.index * 8
             if distance < 110 and abs(player.y - self.y) < 35 and self.attack_cooldown <= 0:
-                play_sfx("wolf_attack", self.x)
+                play_sfx("wolf_attack", self.x, self.y)
                 self.attack_time = .30
                 self.attack_cooldown = 1.0 + self.index * .12
             if self.attack_time > 0:

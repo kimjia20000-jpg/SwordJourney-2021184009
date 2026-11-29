@@ -69,7 +69,7 @@ class Slime:
             return False
         self.hp = max(0, self.hp - damage)
         self.show_health_bar = True
-        play_sfx("slime_death" if self.hp == 0 else "slime_hurt", self.x)
+        play_sfx("slime_death" if self.hp == 0 else "slime_hurt", self.x, self.y)
         if self.hp == 0:
             self.alive = False
             self.velocity_x = self.velocity_y = 0.0
@@ -100,7 +100,7 @@ class Slime:
         speed = min(self.speed, max(0.0, available) / flight_time)
         self.velocity_x = self.direction * speed
         self.velocity_y = SLIME_JUMP_SPEED
-        play_sfx("slime_jump", self.x)
+        play_sfx("slime_jump", self.x, self.y)
         self.state = "AIR"
         self.state_time = 0.0
 

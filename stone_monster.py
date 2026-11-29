@@ -50,7 +50,7 @@ class StoneMonster:
         if not self.alive or damage<=0:return False
         self.hp=max(0,self.hp-damage)
         self.show_health_bar=True
-        play_sfx("stone_death" if self.hp == 0 else "stone_hurt", self.x)
+        play_sfx("stone_death" if self.hp == 0 else "stone_hurt", self.x, self.y)
         self.alive=self.hp>0
         self.hurt_remaining=.2
         self.knockback=(attack_direction or 1)*135
@@ -116,7 +116,7 @@ class StoneMonster:
             self.direction=1 if player.x>=self.x else -1
         elif self.state=='AIM' and self.timer<=0:
             self.state='THROW';self.timer=.25
-            play_sfx('rock_throw', self.x)
+            play_sfx('rock_throw', self.x, self.y)
             self.stage.projectiles.append(RockProjectile(
                 self.x+self.direction*30,self.y+78,*self.target))
         elif self.state=='THROW' and self.timer<=0:

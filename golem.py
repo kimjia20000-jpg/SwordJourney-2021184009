@@ -41,7 +41,7 @@ class Golem:
         if not self.active or not self.alive or damage<=0:return False
         self.hp=max(0,self.hp-damage)
         self.hit_flash=.12
-        play_sfx("golem_death" if self.hp == 0 else "golem_hurt", self.x)
+        play_sfx("golem_death" if self.hp == 0 else "golem_hurt", self.x, self.y)
         if self.hp==0:
             self.alive=False
             self.state='DEAD'
@@ -49,7 +49,7 @@ class Golem:
         return True
 
     def awaken(self):
-        play_sfx("golem_awaken", self.x)
+        play_sfx("golem_awaken", self.x, self.y)
         self.active=True
         self.state='REST'
         self.timer=2.0
@@ -75,15 +75,15 @@ class Golem:
             self.start_pattern(player)
         elif self.state=='CHARGE_READY':
             self.state='CHARGE';self.timer=1.0
-            play_sfx("golem_charge", self.x)
+            play_sfx("golem_charge", self.x, self.y)
         elif self.state=='ROCK_READY':
             self.state='ROCK';self.timer=.4
-            play_sfx("golem_throw", self.x)
+            play_sfx("golem_throw", self.x, self.y)
             self.stage.projectiles.append(RockProjectile(self.x+self.direction*70,self.y+245,*self.target,
                                                          damage=20,size=38,flight=1.1))
         elif self.state=='QUAKE_READY':
             self.state='QUAKE';self.timer=.4
-            play_sfx("golem_quake", self.x)
+            play_sfx("golem_quake", self.x, self.y)
             self.stage.projectiles.extend((Shockwave(self.x,-1),Shockwave(self.x,1)))
         else:
             self.state='REST'

@@ -125,6 +125,7 @@ def update(stage, player, frame_time):
 
     while remaining_time > 0:
         step = min(remaining_time, max_step)
+        set_listener(player.x, player.y)
 
         if stage.number == 3 and stage.cleared:
             stage.resolve_clear(player)
@@ -291,7 +292,7 @@ def main():
                 min(frame_time, 0.1)
             )
 
-            set_listener(player.x)
+            set_listener(player.x, player.y)
             player.skills.camera_x = camera.x
             action = handle_events(player)
 
@@ -332,7 +333,7 @@ def main():
                 previous_time = get_time()
                 frame_time = 0.0
 
-            set_listener(player.x)
+            set_listener(player.x, player.y)
             update(stage, player, frame_time)
 
 

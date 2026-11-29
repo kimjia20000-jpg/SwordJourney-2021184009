@@ -191,7 +191,7 @@ class Player:
             return False
         if not target.take_damage(damage, attack_direction=direction):
             return False
-        play_sfx("hit")
+        play_sfx("hit", target.x, target.y)
         if not target.alive:
             self.gain_exp(target.exp_reward)
         return True

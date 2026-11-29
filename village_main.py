@@ -664,7 +664,7 @@ def main():
             frame_time = max(0.0, min(current_time - previous_time, 0.1))
             previous_time = current_time
 
-            set_listener(player.x)
+            set_listener(player.x, player.y)
             player.skills.camera_x = camera.x
             action = handle_events(stage, player)
 
@@ -681,7 +681,7 @@ def main():
                 previous_time = get_time()
                 frame_time = 0.0
 
-            set_listener(player.x)
+            set_listener(player.x, player.y)
             # 대화 중에는 필드의 이동, 공격, 스킬 시간이 멈춘다.
             dialogue_open = stage.number == 0 and stage.in_dialogue
 
