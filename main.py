@@ -1,4 +1,4 @@
-from background_music import sync_bgm, release_bgm
+from background_music import sync_bgm, release_bgm, handle_bgm_event, draw_bgm_notice
 from sound_effects import set_listener
 import os
 from pathlib import Path
@@ -71,6 +71,9 @@ def handle_events(player):
             and event.key == SDLK_ESCAPE
         ):
             return "quit"
+
+        if handle_bgm_event(event):
+            continue
 
         # 테스트용 F6 스테이지 이동.
         if (
@@ -265,6 +268,7 @@ def draw(
     if not player.alive:
         draw_game_over(normal_font, title_font)
 
+    draw_bgm_notice(normal_font)
     update_canvas()
 
 

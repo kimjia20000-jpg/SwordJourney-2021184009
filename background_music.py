@@ -1,5 +1,6 @@
 """지역별 BGM 관리. 효과음과 별도로 동작한다."""
 from pathlib import Path
+from time import monotonic
 
 BGM_DIR = Path(__file__).resolve().parent / 'assets' / 'bgm'
 BGM_ENABLED = True
@@ -16,6 +17,8 @@ BGM_FILES = {
 _current_stage = None
 _music = None
 _failed = set()
+_notice_until = 0.0
+_m_down = False
 
 
 def stop_bgm():
@@ -71,3 +74,30 @@ def sync_bgm(stage_number, player_alive=True, boss_battle=False, stage_cleared=F
 def release_bgm():
     stop_bgm()
     _failed.clear()
+
+
+def handle_bgm_event(event):
+    """M 키 입력을 소비하고, 길게 눌러도 한 번만 전환한다."""
+    from pico2d import SDL_KEYDOWN, SDL_KEYUP, SDLK_m
+    global BGM_ENABLED, _notice_until, _m_down
+    if event.type not in (SDL_KEYDOWN, SDL_KEYUP) or event.key != SDLK_m:
+        return False
+    if event.type == SDL_KEYUP:
+        _m_down = False
+    elif not _m_down and not getattr(event, 'repeat', False):
+        _m_down = True
+        BGM_ENABLED = not BGM_ENABLED
+        if not BGM_ENABLED:
+            stop_bgm()
+        _notice_until = monotonic() + 2.0
+    return True
+
+
+def draw_bgm_notice(font):
+    if monotonic() >= _notice_until:
+        return
+    from ui_theme import panel, text, WHITE
+    from settings import SCREEN_WIDTH
+    x = SCREEN_WIDTH - 230
+    panel(x, 90, SCREEN_WIDTH - 16, 130, dark=True)
+    text(font, x + 15, 110, 'BGM ON [M]' if BGM_ENABLED else 'BGM OFF [M]', WHITE)

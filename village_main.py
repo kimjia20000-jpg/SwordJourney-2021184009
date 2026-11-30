@@ -1,4 +1,4 @@
-from background_music import sync_bgm, release_bgm
+from background_music import sync_bgm, release_bgm, handle_bgm_event, draw_bgm_notice
 from sound_effects import set_listener
 from sound_effects import play_sfx
 from pico2d import (
@@ -522,6 +522,7 @@ def draw_village_frame(stage, player, camera, minimap, font):
         draw_skill_window(player, font)
         player.inventory.draw(font)
 
+    draw_bgm_notice(font)
     update_canvas()
 
 
@@ -598,6 +599,9 @@ def handle_events(stage, player):
 
         if event.type == SDL_KEYDOWN and event.key == SDLK_ESCAPE:
             return "quit"
+
+        if handle_bgm_event(event):
+            continue
 
         if stage.number == 0 and stage.in_dialogue:
             stage.handle_dialogue_event(event, player)
