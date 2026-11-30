@@ -1,3 +1,4 @@
+from background_music import sync_bgm, release_bgm
 from sound_effects import set_listener
 from sound_effects import play_sfx
 from pico2d import (
@@ -712,11 +713,13 @@ def main():
                     title_font,
                 )
 
+            sync_bgm(stage.number, player.alive)
             delay(0.01)
 
     finally:
         from sound_effects import release_sfx
 
+        release_bgm()
         release_sfx()
         close_canvas()
 

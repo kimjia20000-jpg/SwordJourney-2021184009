@@ -1,3 +1,4 @@
+from background_music import sync_bgm, release_bgm
 from sound_effects import set_listener
 import os
 from pathlib import Path
@@ -359,11 +360,13 @@ def main():
                 title_font
             )
 
+            sync_bgm(stage.number, player.alive)
             delay(0.01)
 
     finally:
         from sound_effects import release_sfx
 
+        release_bgm()
         release_sfx()
         close_canvas()
 
