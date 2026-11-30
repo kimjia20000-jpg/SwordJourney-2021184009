@@ -4,7 +4,10 @@ from pathlib import Path
 BGM_DIR = Path(__file__).resolve().parent / 'assets' / 'bgm'
 BGM_ENABLED = True
 BGM_VOLUME = 32  # 0~128
-BGM_FILES = {1: 'stage1_training_forest'}
+BGM_FILES = {
+    0: 'village_henesys',
+    1: 'stage1_training_forest',
+}
 
 _current_stage = None
 _music = None
