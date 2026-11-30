@@ -8,6 +8,7 @@ BGM_FILES = {
     0: 'village_henesys',
     1: 'stage1_training_forest',
     2: 'stage2_ellin_forest',
+    3: 'stage3_cave_of_life',
 }
 
 _current_stage = None
