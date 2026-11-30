@@ -612,7 +612,8 @@ def handle_events(stage, player):
                 return "restart"
             continue
 
-        if stage.number == 3 and stage.cleared:
+        if (stage.number == 3 and stage.cleared
+                and stage.handle_result_event(event, player)):
             if (
                 event.type == SDL_KEYDOWN
                 and event.key == SDLK_RETURN
@@ -694,7 +695,8 @@ def main():
                 original_game.update(stage, player, frame_time)
 
                 if player.alive:
-                    if stage.number == 3 and stage.arena_started:
+                    if (stage.number == 3 and stage.arena_started
+                            and not (stage.cleared and not stage.result_visible)):
                         camera.x = stage.arena_left
                     else:
                         camera.update(player.x, frame_time)

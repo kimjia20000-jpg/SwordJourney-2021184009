@@ -1,4 +1,4 @@
-from pico2d import load_image, draw_rectangle
+from pico2d import load_image, draw_rectangle, SDL_KEYDOWN, SDLK_c
 from stage import Stage, Platform, IMAGE_DIR
 from stone_monster import StoneMonster
 from golem import Golem
@@ -31,6 +31,8 @@ class CaveStage(Stage):
         self.arena_left=2560
         self.arena_started=False
         self.victory_time=0.0
+        self.result_visible=True
+        self.clear_resolved=False
         self.projectiles=[]
         self.platforms=[CavePlatform(0,self.width,80,80)]
         self.platforms.extend(CavePlatform(*v) for v in (
@@ -76,15 +78,31 @@ class CaveStage(Stage):
             if monster is not self.boss:monster.alive=False
 
     def resolve_clear(self,player):
-        if self.cleared:
-            player.cancel_attack()
-            player.skills.clear_on_death()
-            player.inventory.close()
-            player.left_pressed=player.right_pressed=player.attack_pressed=False
-            player.hurt_remaining=player.invincible_remaining=0
-            player.notice_remaining=player.level_notice_remaining=0
-            player.motion='IDLE';player.frame=0
+        if self.cleared and not self.clear_resolved:
+            self.clear_resolved=True
+            self.reset_player_input(player)
         return False
+
+    def reset_player_input(self,player):
+        player.cancel_attack()
+        player.skills.clear_on_death()
+        player.inventory.close()
+        player.left_pressed=player.right_pressed=player.attack_pressed=False
+        player.hurt_remaining=player.invincible_remaining=0
+        player.notice_remaining=player.level_notice_remaining=0
+        player.motion='IDLE';player.frame=0
+        player.jump_pressed=False
+        player.skill_keys_pressed.clear()
+        player.inventory.keys_pressed.clear()
+
+    def handle_result_event(self,event,player):
+        if not self.cleared:return False
+        if event.type==SDL_KEYDOWN and event.key==SDLK_c:
+            if self.victory_time>=2.2 and not getattr(event,"repeat",False):
+                self.result_visible=not self.result_visible
+                self.reset_player_input(player)
+            return True
+        return self.result_visible
 
     def handle_portal_event(self,event,player):
         return False
@@ -110,6 +128,9 @@ class CaveStage(Stage):
 
     def draw_status(self,player,normal_font,title_font):
         if not self.cleared:return
+        if not self.result_visible:
+            text(normal_font,980,105,'[C] 결과 다시 보기',WHITE)
+            return
         if self.victory_time<2.2:
             panel(465,360,815,421,dark=True)
             text(normal_font,522,390,'고대 수정 골렘 처치!',(255,225,145))
@@ -129,4 +150,4 @@ class CaveStage(Stage):
                 text(normal_font,x+25,342,label,(151,219,247))
                 title_font.draw(x+25,302,value,(255,225,145))
             rect(330,251,950,253,GOLD)
-            text(normal_font,477,220,'[Enter] 다시 시작   /   [ESC] 종료',WHITE)
+            text(normal_font,380,220,'[C] 창 닫기   /   [Enter] 다시 시작   /   [ESC] 종료',WHITE)
