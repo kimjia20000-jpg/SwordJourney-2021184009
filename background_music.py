@@ -10,6 +10,7 @@ BGM_FILES = {
     2: 'stage2_ellin_forest',
     3: 'stage3_cave_of_life',
     'final_boss': 'boss_horntail',
+    'ending': 'ending_dimension_library',
 }
 
 _current_stage = None
@@ -38,7 +39,7 @@ def sync_bgm(stage_number, player_alive=True, boss_battle=False, stage_cleared=F
     target = stage_number
     if stage_number == 3:
         if stage_cleared:
-            target = None
+            target = 'ending'
         elif boss_battle:
             target = 'final_boss'
     if not BGM_ENABLED or not player_alive or target not in BGM_FILES:
