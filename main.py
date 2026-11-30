@@ -360,7 +360,12 @@ def main():
                 title_font
             )
 
-            sync_bgm(stage.number, player.alive)
+            sync_bgm(
+                stage.number,
+                player.alive,
+                boss_battle=(stage.number == 3 and stage.arena_started),
+                stage_cleared=(stage.number == 3 and stage.cleared),
+            )
             delay(0.01)
 
     finally:

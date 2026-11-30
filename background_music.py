@@ -9,6 +9,7 @@ BGM_FILES = {
     1: 'stage1_training_forest',
     2: 'stage2_ellin_forest',
     3: 'stage3_cave_of_life',
+    'final_boss': 'boss_horntail',
 }
 
 _current_stage = None
@@ -32,9 +33,16 @@ def stop_bgm():
     _current_stage = None
 
 
-def sync_bgm(stage_number, player_alive=True):
+def sync_bgm(stage_number, player_alive=True, boss_battle=False, stage_cleared=False):
     global _music, _current_stage
-    target = stage_number if (BGM_ENABLED and player_alive and stage_number in BGM_FILES) else None
+    target = stage_number
+    if stage_number == 3:
+        if stage_cleared:
+            target = None
+        elif boss_battle:
+            target = 'final_boss'
+    if not BGM_ENABLED or not player_alive or target not in BGM_FILES:
+        target = None
     if target == _current_stage:
         return
     stop_bgm()
