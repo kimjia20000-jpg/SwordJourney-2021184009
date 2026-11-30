@@ -2,7 +2,7 @@ from pico2d import load_image, draw_rectangle
 from stage import Stage, Platform, IMAGE_DIR
 from stone_monster import StoneMonster
 from golem import Golem
-from ui_theme import panel, text, WHITE
+from ui_theme import panel, text, rect, WHITE, GOLD
 
 
 class CavePlatform(Platform):
@@ -114,8 +114,19 @@ class CaveStage(Stage):
             panel(465,360,815,421,dark=True)
             text(normal_font,522,390,'고대 수정 골렘 처치!',(255,225,145))
         else:
-            panel(370,240,910,485,dark=True)
-            title_font.draw(478,435,'검의 여정 완료',(255,225,145))
-            text(normal_font,478,386,'동굴의 수호자 골렘을 쓰러뜨렸습니다.',WHITE)
-            text(normal_font,493,351,f'최종 레벨 {player.level} · 세 지역 정복 완료',(151,219,247))
-            text(normal_font,483,296,'Enter 처음부터 다시 시작   /   ESC 종료',WHITE)
+            panel(300,190,980,530,dark=True)
+            title_font.draw(505,482,'GAME CLEAR',(255,225,145))
+            text(normal_font,575,436,'검의 여정 완료!',WHITE)
+            text(normal_font,475,405,'고대 수정 골렘을 쓰러뜨렸습니다.',WHITE)
+            rect(330,380,950,382,GOLD)
+            cleared_count = len(player.cleared_stages | {3})
+            for x, label, value in (
+                (330, '최종 레벨', f'Lv. {player.level}'),
+                (540, '몬스터 처치', f'{player.total_kills}마리'),
+                (750, '스테이지 클리어', f'{cleared_count} / 3'),
+            ):
+                panel(x,270,x+200,365,dark=True)
+                text(normal_font,x+25,342,label,(151,219,247))
+                title_font.draw(x+25,302,value,(255,225,145))
+            rect(330,251,950,253,GOLD)
+            text(normal_font,477,220,'[Enter] 다시 시작   /   [ESC] 종료',WHITE)

@@ -79,6 +79,8 @@ class Player:
         self.hp = self.max_hp
         self.alive = True
         self.level = 1
+        self.total_kills = 0
+        self.cleared_stages = set()
         self.exp = 0
         self.max_mp = 50
         self.mp = float(self.max_mp)
@@ -107,6 +109,8 @@ class Player:
 
     def enter_stage(self, stage):
         """레벨·능력치·소지품을 유지하고 이전 맵의 동작만 정리한다."""
+        if self.stage.number in (1, 2) and self.stage.cleared:
+            self.cleared_stages.add(self.stage.number)
         self.stage = stage
         self.x, self.y = stage.spawn_x, stage.spawn_y
         self.velocity_y = self.knockback_velocity_x = 0.0
@@ -187,12 +191,13 @@ class Player:
     def deal_damage(self, target, damage, direction):
         # 기본 공격과 모든 스킬이 이 경로를 공유한다.
         # 이미 죽은 대상은 take_damage에서 거부하므로 경험치가 중복되지 않는다.
-        if not self.alive:
+        if not self.alive or not target.alive:
             return False
         if not target.take_damage(damage, attack_direction=direction):
             return False
         play_sfx("hit", target.x, target.y)
         if not target.alive:
+            self.total_kills += 1
             self.gain_exp(target.exp_reward)
         return True
 
